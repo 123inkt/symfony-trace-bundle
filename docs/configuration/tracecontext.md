@@ -10,7 +10,6 @@ Incoming request data will be taken from the traceparent/tracestate headers, thi
 declare(strict_types=1);
 
 use DR\SymfonyTraceBundle\TraceStorage;
-use Sentry\State\HubInterface;
 use Symfony\Config\SentryConfig;
 use Symfony\Config\SymfonyTraceConfig;
 
@@ -58,9 +57,7 @@ return static function (SymfonyTraceConfig $config, ?SentryConfig $sentry): void
         ->tagDefaultClient(false);
         
     // Whether to enable passing trace and transaction id to Sentry. Defaults to false.        
-    $config->sentry()
-        ->enabled(true)
-        ->hubService(HubInterface::class);
+    $config->sentry()->enabled(true);
     // disable sentry's own tracing
     $sentry?->tracing()?->enabled(false);        
 };

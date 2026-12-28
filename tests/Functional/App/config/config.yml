@@ -52,7 +52,7 @@ services:
     tags:
       - { name: 'http_client.trace_id' }
   test.sentry.hub:
-    class: DR\SymfonyTraceBundle\Tests\Functional\App\Service\MockSentryHub
+    class: Sentry\State\Hub
 
 monolog:
   handlers:

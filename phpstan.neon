@@ -2,6 +2,10 @@ includes:
     - phpstan-baseline.neon
 
 parameters:
+  scanFiles:
+    - phpstan/sentry-compat.php
+  stubFiles:
+    - phpstan/sentry-scope.stub
   level: max
   treatPhpDocTypesAsCertain: false
   paths:

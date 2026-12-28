@@ -4,40 +4,71 @@ declare(strict_types=1);
 
 namespace DR\SymfonyTraceBundle\Tests\Functional;
 
-use DR\SymfonyTraceBundle\Tests\Functional\App\Service\MockSentryHub;
 use Exception;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use ReflectionClass;
-use Sentry\State\HubInterface;
+use ReflectionProperty;
+use Sentry\State\Hub;
 use Sentry\State\Scope;
+
+use function Sentry\popIsolationScope;
+use function Sentry\pushIsolationScope;
 
 #[CoversNothing]
 class SentryTest extends AbstractWebTestCase
 {
+    protected function tearDown(): void
+    {
+        popIsolationScope();
+        parent::tearDown();
+    }
+
     /**
      * @throws Exception
      */
-    public function testTraceIdIsAddedToSentryHub(): void
+    public function testTraceIdIsAddedToSentryScope(): void
     {
         $client = self::createClient();
-        $hub    = self::getContainer()->get('test.sentry.hub');
-        static::assertInstanceOf(MockSentryHub::class, $hub);
+        $hub    = null;
+        if (class_exists(Hub::class)) {
+            $hub = self::getContainer()->get('test.sentry.hub');
+            static::assertInstanceOf(Hub::class, $hub);
+        }
+        $scope = $this->pushScope($hub);
 
         $client->request('GET', '/', [], [], ['HTTP_TRACE_ID' => 'testId']);
         static::assertResponseIsSuccessful();
 
-        $scope = $hub->getScope();
-        self::assertScopeHasTag($scope, 'trace_id');
-        self::assertScopeHasTag($scope, 'transaction_id');
+        static::assertSame('testId', self::tags($scope)['trace_id']);
+        static::assertArrayHasKey('transaction_id', self::tags($scope));
     }
 
-    private static function assertScopeHasTag(Scope $scope, string $key): void
+    private function pushScope(?Hub $hub): Scope
     {
-        $class    = new ReflectionClass($scope);
-        $property = $class->getProperty('tags');
+        if ($hub !== null) {
+            return $hub->pushScope();
+        }
 
-        $tags = $property->getValue($scope);
+        $scope = pushIsolationScope();
+        $scope->clear();
+
+        return $scope;
+    }
+
+    /**
+     * @return array<mixed>
+     */
+    private static function tags(Scope $scope): array
+    {
+        $data = $scope;
+        if ((new ReflectionClass($scope))->hasProperty('scopeData')) {
+            $data = (new ReflectionProperty($scope, 'scopeData'))->getValue($scope);
+            static::assertIsObject($data);
+        }
+
+        $tags = (new ReflectionProperty($data, 'tags'))->getValue($data);
         static::assertIsArray($tags);
-        static::assertArrayHasKey($key, $tags);
+
+        return $tags;
     }
 }

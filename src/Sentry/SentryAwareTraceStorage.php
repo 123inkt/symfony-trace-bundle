@@ -11,13 +11,14 @@ use Sentry\State\HubInterface;
 use Sentry\State\Scope;
 use Sentry\Tracing\SpanId;
 use Sentry\Tracing\TraceId;
+use function Sentry\configureIsolationScope;
 
 /**
  * @internal
  */
 class SentryAwareTraceStorage implements TraceStorageInterface
 {
-    public function __construct(private readonly TraceStorageInterface $storage, private readonly HubInterface $hub)
+    public function __construct(private readonly TraceStorageInterface $storage, private readonly ?HubInterface $hub)
     {
     }
 
@@ -29,7 +30,7 @@ class SentryAwareTraceStorage implements TraceStorageInterface
     public function setTransactionId(?string $id): void
     {
         $this->storage->setTransactionId($id);
-        $this->hub->configureScope(static fn(Scope $scope) => self::updateTransactionId($scope, $id));
+        $this->configureScope(static fn(Scope $scope) => self::updateTransactionId($scope, $id));
     }
 
     public function getTraceId(): ?string
@@ -40,7 +41,7 @@ class SentryAwareTraceStorage implements TraceStorageInterface
     public function setTraceId(?string $id): void
     {
         $this->storage->setTraceId($id);
-        $this->hub->configureScope(static fn(Scope $scope) => self::updateTraceId($scope, $id));
+        $this->configureScope(static fn(Scope $scope) => self::updateTraceId($scope, $id));
     }
 
     public function getTrace(): TraceContext
@@ -51,7 +52,20 @@ class SentryAwareTraceStorage implements TraceStorageInterface
     public function setTrace(TraceContext $trace): void
     {
         $this->storage->setTrace($trace);
-        $this->hub->configureScope(static fn(Scope $scope) => self::updatePropagationContext($scope, $trace));
+        $this->configureScope(static fn(Scope $scope) => self::updatePropagationContext($scope, $trace));
+    }
+
+    /** @param callable(Scope): void $callback */
+    private function configureScope(callable $callback): void
+    {
+        // Sentry 4
+        if ($this->hub !== null) {
+            $this->hub->configureScope($callback);
+            return;
+        }
+
+        // Sentry 5+
+        configureIsolationScope($callback);
     }
 
     private static function updateTraceId(Scope $scope, ?string $traceId): void
