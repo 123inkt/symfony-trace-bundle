@@ -14,6 +14,7 @@ use Sentry\State\Hub;
 use Sentry\State\Scope;
 use Sentry\Tracing\SpanId;
 use Sentry\Tracing\TraceId;
+use function Sentry\configureIsolationScope;
 
 #[CoversClass(SentryAwareTraceStorage::class)]
 class SentryAwareTraceStorageTest extends TestCase
@@ -29,8 +30,26 @@ class SentryAwareTraceStorageTest extends TestCase
         parent::setUp();
         $this->traceStorage = $this->createMock(TraceStorageInterface::class);
         $hub                = class_exists(Hub::class) ? new Hub() : null;
-        $this->storage      = new SentryAwareTraceStorage($this->traceStorage, $hub);
+        $configureScope     = $hub !== null ? $hub->configureScope(...) : configureIsolationScope(...);
+        $this->storage      = new SentryAwareTraceStorage($this->traceStorage, $configureScope);
         $this->scope        = $this->pushScope($hub);
+    }
+
+    public function testWritesUseTheCurrentScope(): void
+    {
+        $first = $this->scope;
+        $current = $first;
+        $storage = new SentryAwareTraceStorage($this->traceStorage, static function (callable $update) use (&$current): void {
+            $update($current);
+        });
+
+        $this->traceStorage->expects(self::exactly(2))->method('setTraceId');
+        $storage->setTraceId('first');
+        $current = clone $first;
+        $storage->setTraceId('second');
+
+        static::assertSame('first', self::tags($first)['trace_id']);
+        static::assertSame('second', self::tags($current)['trace_id']);
     }
 
     public function testGetTransactionId(): void

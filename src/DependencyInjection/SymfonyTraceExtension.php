@@ -277,7 +277,7 @@ final class SymfonyTraceExtension extends ConfigurableExtension
             ->setArguments(
                 [
                     new Reference($storeId . '.sentry_aware_trace_storage' . '.inner'),
-                    $usesHub ? new Reference($mergedConfig['sentry']['hub_service']) : null,
+                    $usesHub ? [new Reference($mergedConfig['sentry']['hub_service']), 'configureScope'] : 'Sentry\configureIsolationScope',
                 ]
             )
             ->setDecoratedService($storeId, null, 1);
