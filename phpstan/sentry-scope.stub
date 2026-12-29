@@ -1,0 +1,16 @@
+<?php
+
+namespace Sentry\Tracing;
+
+class PropagationContext {}
+
+namespace Sentry\State;
+
+// Sentry 4 exposes these methods on Scope, Sentry 5 on its IsolationScope subclass.
+/**
+ * @method \Sentry\Tracing\PropagationContext getPropagationContext()
+ * @method self setTag(string $key, string $value)
+ * @method self removeTag(string $key)
+ * @method self clear()
+ */
+class Scope {}

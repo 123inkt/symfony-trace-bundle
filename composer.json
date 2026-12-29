@@ -14,7 +14,7 @@
         "lock": false
     },
     "require": {
-        "php": ">=8.1",
+        "php": ">=8.2",
         "symfony/config": "^6.4 || ^7.3 || ^8.0",
         "symfony/dependency-injection": "^6.4 || ^7.3 || ^8.0",
         "symfony/http-foundation": "^6.4 || ^7.3 || ^8.0",
@@ -35,7 +35,7 @@
         "phpunit/phpunit": "^10.5.60 || ^11.5.46 || ^12.5.1 || ^13.0.0",
         "ramsey/uuid": "^4.7",
         "roave/security-advisories": "dev-latest",
-        "sentry/sentry": "^4.2",
+        "sentry/sentry": "^4.2 || ^5.0",
         "squizlabs/php_codesniffer": "^4.0",
         "symfony/browser-kit": "^6.4 || ^7.3 || ^8.0",
         "symfony/css-selector": "^6.4 || ^7.3 || ^8.0",
@@ -64,10 +64,10 @@
     "scripts": {
         "baseline": ["@baseline:phpstan", "@baseline:phpmd"],
         "baseline:phpstan": "phpstan --generate-baseline",
-        "baseline:phpmd": "phpmd src,tests xml phpmd.xml.dist --generate-baseline",
+        "baseline:phpmd": "phpmd analyze src tests --no-progress --ruleset phpmd.xml.dist --generate-baseline",
         "check": ["@check:phpstan", "@check:phpmd", "@check:phpcs"],
         "check:phpstan": "phpstan analyse",
-        "check:phpmd": "phpmd src,tests text phpmd.xml.dist --suffixes php",
+        "check:phpmd": "phpmd analyze src tests --no-progress --format text --ruleset phpmd.xml.dist",
         "check:phpcs": "phpcs src tests",
         "fix": "@fix:phpcbf",
         "fix:phpcbf": "phpcbf src tests",

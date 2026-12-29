@@ -21,6 +21,7 @@ use DR\SymfonyTraceBundle\TraceStorageInterface;
 use DR\SymfonyTraceBundle\Twig\TraceExtension;
 use RuntimeException;
 use Sentry\State\HubInterface;
+use Sentry\State\IsolationScope;
 use Symfony\Component\Console\Application;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Exception\LogicException;
@@ -265,7 +266,8 @@ final class SymfonyTraceExtension extends ConfigurableExtension
         if ($mergedConfig['sentry']['enabled'] === false) {
             return;
         }
-        if (interface_exists(HubInterface::class) === false) {
+        $usesHub = interface_exists(HubInterface::class);
+        if ($usesHub === false && class_exists(IsolationScope::class) === false) {
             throw new LogicException('Sentry support cannot be enabled as Sentry is not installed. Try running "composer require sentry/sentry".');
         }
 
@@ -275,7 +277,7 @@ final class SymfonyTraceExtension extends ConfigurableExtension
             ->setArguments(
                 [
                     new Reference($storeId . '.sentry_aware_trace_storage' . '.inner'),
-                    new Reference($mergedConfig['sentry']['hub_service']),
+                    $usesHub ? [new Reference($mergedConfig['sentry']['hub_service']), 'configureScope'] : 'Sentry\configureIsolationScope',
                 ]
             )
             ->setDecoratedService($storeId, null, 1);

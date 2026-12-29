@@ -4,40 +4,33 @@ declare(strict_types=1);
 
 namespace DR\SymfonyTraceBundle\Tests\Functional;
 
-use DR\SymfonyTraceBundle\Tests\Functional\App\Service\MockSentryHub;
+use DR\SymfonyTraceBundle\Tests\SentryScopeTrait;
 use Exception;
 use PHPUnit\Framework\Attributes\CoversNothing;
-use ReflectionClass;
-use Sentry\State\HubInterface;
-use Sentry\State\Scope;
+use Sentry\State\Hub;
 
 #[CoversNothing]
 class SentryTest extends AbstractWebTestCase
 {
+    use SentryScopeTrait;
+
     /**
      * @throws Exception
      */
-    public function testTraceIdIsAddedToSentryHub(): void
+    public function testTraceIdIsAddedToSentryScope(): void
     {
         $client = self::createClient();
-        $hub    = self::getContainer()->get('test.sentry.hub');
-        static::assertInstanceOf(MockSentryHub::class, $hub);
+        $hub = null;
+        if (class_exists(Hub::class)) {
+            $hub = self::getContainer()->get('test.sentry.hub');
+            static::assertInstanceOf(Hub::class, $hub);
+        }
+        $scope = $this->pushScope($hub);
 
         $client->request('GET', '/', [], [], ['HTTP_TRACE_ID' => 'testId']);
         static::assertResponseIsSuccessful();
 
-        $scope = $hub->getScope();
-        self::assertScopeHasTag($scope, 'trace_id');
-        self::assertScopeHasTag($scope, 'transaction_id');
-    }
-
-    private static function assertScopeHasTag(Scope $scope, string $key): void
-    {
-        $class    = new ReflectionClass($scope);
-        $property = $class->getProperty('tags');
-
-        $tags = $property->getValue($scope);
-        static::assertIsArray($tags);
-        static::assertArrayHasKey($key, $tags);
+        static::assertSame('testId', self::tags($scope)['trace_id']);
+        static::assertArrayHasKey('transaction_id', self::tags($scope));
     }
 }

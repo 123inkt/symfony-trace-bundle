@@ -188,7 +188,7 @@ class Configuration implements ConfigurationInterface
                     ->defaultFalse()
                 ->end()
                 ->scalarNode('hub_service')
-                    ->info('The service id of the Sentry Hub. Defaults to Sentry\State\HubInterface')
+                    ->info('The Sentry 4 hub service ID. Ignored with Sentry 5.')
                     ->defaultValue(HubInterface::class)
                 ->end()
             ->end();
