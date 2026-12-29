@@ -5,4 +5,28 @@
   <violation rule="PHPMD\Rule\Controversial\Superglobals" file="tests/Functional/AbstractKernelTestCase.php" method="createKernel"/>
   <violation rule="PHPMD\Rule\Controversial\Superglobals" file="tests/Functional/AbstractWebTestCase.php" method="createKernel"/>
   <violation rule="PHPMD\Rule\UnusedFormalParameter" file="tests/Functional/App/Service/MockClientCallbackHelper.php"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Functional/HttpClientTest.php" method="testHttpClientIsDecoratedTraceContextTraceState"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Functional/MessengerTest.php" method="testMessageBusShouldAddAndHandlerStampTrace"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Functional/RequestHandleTest.php" method="testRequestThatAlreadyHasATraceIdDoesNotReplaceIt"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Functional/RequestHandleTest.php" method="testRequestWithOutTraceIdCreatesOneAndPassesThroughTheResponse"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Functional/RequestHandleTest.php" method="testRequestThatAlreadyHasATraceContextDoesNotReplaceIt"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Functional/RequestHandleTest.php" method="testRequestWithOutTraceContextCreatesOneAndPassesThroughTheResponse"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Functional/RequestHandleTest.php" method="testExpectedServicesArePubliclyAvailableFromTheContainer"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Unit/EventSubscriber/TraceSubscriberTest.php" method="testListenerSetsTheTraceToStorageWhenFoundInRequestHeaders"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Unit/EventSubscriber/TraceSubscriberTest.php" method="testListenerIgnoresIncomingRequestHeadersWhenTrustRequestIsFalse"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Unit/EventSubscriber/TraceSubscriberTest.php" method="testListenerGenerateNewIdAndSetsItOnRequestAndStorageWhenNoIdIsFound"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Unit/EventSubscriber/TraceSubscriberTest.php" method="testListenerDoesNothingWhenStorageIdIsFound"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Unit/EventSubscriber/TraceSubscriberTest.php" method="testListenerDoesNothingToResponseWithoutMasterRequest"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Unit/EventSubscriber/TraceSubscriberTest.php" method="testListenerDoesNothingToResponseWithoutMasterRequestWhenSendResponseHeaderIsFalse"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Unit/EventSubscriber/TraceSubscriberTest.php" method="testListenerSetsTheTraceToStorageWhenFoundInTrustedRequestHeaders"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Unit/EventSubscriber/TraceSubscriberTest.php" method="testListenerIgnoresRequestHeadersOnNonTrustedRequest"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Unit/EventSubscriber/TraceSubscriberTest.php" method="testRequestDoesNotSetIdOnResponseOnNonTrustedIp"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Unit/Monolog/TraceIdProcessorTest.php" method="testProcessorDoesNotSetTraceIdWhenNoIdIsPresent"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Unit/Monolog/TraceIdProcessorTest.php" method="testProcessorAddsTraceIdWhenIdIsPresentArrayFormat"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Unit/Sentry/SentryAwareTraceStorageTest.php" method="testSetTraceShouldSetSentryPropagationContext"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Unit/Service/TraceContext/TraceContextServiceTest.php" method="testHandleClientRequestShouldIgnoreEmptyTraceId"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Unit/TraceStorageTest.php" method="testGetTraceIdReturnsTheSameValueThatWasSet"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Unit/TraceStorageTest.php" method="testGetTransactionIdReturnsTheSameValueThatWasSet"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Unit/TraceStorageTest.php" method="testNullCanBePassedToSetTransactionIdToClearIt"/>
+  <violation rule="PHPMD\Rule\Naming\LongMethodName" file="tests/Unit/TraceStorageTest.php" method="testGetTraceReturnsTheSameValueThatWasSet"/>
 </phpmd-baseline>
